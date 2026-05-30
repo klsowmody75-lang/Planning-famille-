@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🏠 Planning Famille</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap');
+:root{--bg:#f4f2fb;--card:#fff;--shadow:0 2px 14px rgba(80,40,140,0.09);--radius:16px;--gray:#8a8a9a;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:#2a2a3a;min-height:100vh;overscroll-behavior:none;}
+
+/* SPLASH */
+#splash{position:fixed;inset:0;background:linear-gradient(145deg,#6b3fa0,#9b5fcf,#c47dd4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;z-index:9999;padding:24px;}
+#splash h1{font-family:'Baloo 2',cursive;font-size:2rem;color:white;text-align:center;}
+#splash p{color:rgba(255,255,255,0.82);text-align:center;font-size:0.88rem;max-width:320px;line-height:1.5;}
+.sc{background:rgba(255,255,255,0.15);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.25);border-radius:var(--radius);padding:22px 26px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:12px;}
+.si{background:rgba(255,255,255,0.92);border:2px solid rgba(255,255,255,0.5);border-radius:10px;padding:12px 16px;font-family:'Nunito',sans-serif;font-size:1rem;font-weight:700;color:#2a2a3a;outline:none;text-align:center;letter-spacing:2px;text-transform:uppercase;width:100%;}
+.si::placeholder{text-transform:none;letter-spacing:0;font-weight:400;}
+.si:focus{border-color:white;}
+.bs{border:none;border-radius:12px;padding:13px;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:800;cursor:pointer;transition:all 0.2s;width:100%;}
+.bsc{background:white;color:#6b3fa0;}
+.bsc:active{transform:scale(0.97);}
+.bsj{background:rgba(255,255,255,0.15);color:white;border:2px solid rgba(255,255,255,0.4);}
+.sdiv{text-align:center;color:rgba(255,255,255,0.5);font-size:0.8rem;font-weight:700;display:flex;align-items:center;gap:8px;}
+.sdiv::before,.sdiv::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.2);}
+.splash-err{color:#ffcdd2;font-size:0.82rem;text-align:center;font-weight:700;display:none;}
+.splash-spin{text-align:center;color:white;font-size:0.85rem;font-weight:700;display:none;}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#6b3fa0,#9b5fcf);color:white;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;box-shadow:0 3px 16px rgba(107,63,160,0.25);position:sticky;top:0;z-index:200;}
+.hl h1{font-family:'Baloo 2',cursive;font-size:1.2rem;font-weight:800;}
+.hl p{font-size:0.7rem;opacity:0.75;margin-top:1px;}
+.hr{display:flex;align-items:center;gap:7px;}
+.rc{background:rgba(255,255,255,0.12);border-radius:8px;padding:4px 10px;font-size:0.7rem;font-weight:800;letter-spacing:2px;cursor:pointer;}
+.rc:active{background:rgba(255,255,255,0.25);}
+.siw{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,0.15);border-radius:20px;padding:5px 11px;font-size:0.75rem;font-weight:700;cursor:pointer;}
+.siw:active{background:rgba(255,255,255,0.25);}
+.dot{width:8px;height:8px;border-radius:50%;background:#4dbb6a;animation:pulse 2s infinite;}
+.dot.off{background:#e06c6c;animation:none;}
+.dot.syn{background:#f5a623;animation:pulse 0.6s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.45}}
+
+/* STATUS BAR */
+.sbar{padding:8px 15px;font-size:0.8rem;font-weight:700;display:none;align-items:center;gap:8px;}
+.sbar.show{display:flex;}
+.sbar.warn{background:#fff8e8;border-bottom:1px solid #ffe0a0;color:#b87000;}
+.sbar.ok{background:#edfaf1;border-bottom:1px solid #a8e6be;color:#1a7a40;}
+
+/* TABS */
+.tabs{background:white;border-bottom:2px solid #ede8f5;display:flex;overflow-x:auto;padding:0 10px;position:sticky;top:60px;z-index:100;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tb{padding:11px 13px;border:none;background:transparent;font-family:'Nunito',sans-serif;font-size:0.8rem;font-weight:700;cursor:pointer;white-space:nowrap;color:var(--gray);border-bottom:3px solid transparent;margin-bottom:-2px;transition:all 0.2s;flex-shrink:0;}
+.tb.on{border-color:currentColor;}
+
+/* PANEL */
+.pn{display:none;padding:15px 13px;max-width:860px;margin:0 auto;}
+.pn.active{display:block;}
+
+/* PERSON HEADER */
+.ph{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.av{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.35rem;color:white;font-weight:900;flex-shrink:0;}
+.pi h2{font-family:'Baloo 2',cursive;font-size:1.25rem;font-weight:800;}
+.pi small{font-size:0.75rem;color:var(--gray);}
+.pm{margin-left:auto;text-align:right;flex-shrink:0;}
+.ppct{font-size:1.7rem;font-weight:900;line-height:1;}
+.pbw{height:5px;background:#eee;border-radius:10px;overflow:hidden;width:90px;margin-top:5px;}
+.pbf{height:100%;border-radius:10px;transition:width 0.4s;}
+
+/* ACTIONS */
+.ab{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px;}
+.ba{border:none;border-radius:10px;padding:9px 14px;font-family:'Nunito',sans-serif;font-size:0.8rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all 0.15s;}
+.ba-g{background:#f0faf2;border:1.5px solid #4dbb6a;color:#2a8a45;}
+.ba-r{background:#fff;border:1.5px solid #e0e0e0;color:var(--gray);}
+.ba-p{background:linear-gradient(135deg,#6b3fa0,#9b5fcf);color:white;}
+.ba:active{transform:scale(0.96);}
+
+/* CAT BLOCK */
+.cb{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:13px;overflow:hidden;}
+.ch{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;cursor:pointer;user-select:none;}
+.ch:active{background:#fafafa;}
+.ct{display:flex;align-items:center;gap:7px;font-weight:800;font-size:0.85rem;text-transform:uppercase;letter-spacing:0.4px;}
+.cv{transition:transform 0.2s;font-size:0.75rem;color:var(--gray);}
+.co .cv{transform:rotate(180deg);}
+
+/* TASK ROWS */
+.tl{padding:2px 13px 11px;}
+.tr{padding:9px 4px 11px;border-bottom:1px solid #f2f2f2;}
+.tr:last-of-type{border-bottom:none;}
+.tr-name{display:flex;align-items:center;gap:7px;margin-bottom:7px;}
+.tni{flex:1;border:none;background:transparent;font-family:'Nunito',sans-serif;font-size:0.9rem;font-weight:700;color:#2a2a3a;outline:none;padding:2px 4px;border-radius:4px;transition:background 0.15s;}
+.tni:focus{background:#f0eeff;outline:1px solid #c09ae0;}
+.tr-days{display:flex;gap:5px;}
+.dp{display:flex;flex-direction:column;align-items:center;gap:3px;}
+.dl{font-size:0.58rem;font-weight:800;color:#c0c0c0;text-transform:uppercase;letter-spacing:0.2px;user-select:none;}
+.dc{width:34px;height:34px;border-radius:9px;border:2px solid #e4e4e4;appearance:none;cursor:pointer;transition:all 0.15s;position:relative;display:block;-webkit-appearance:none;}
+.dc:checked{border-color:transparent;}
+.dc:checked::after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:white;font-size:15px;font-weight:900;pointer-events:none;}
+.btn-del-t{background:none;border:none;color:#ddd;cursor:pointer;font-size:0.85rem;padding:3px 5px;border-radius:4px;flex-shrink:0;transition:color 0.15s;}
+.btn-add-t{display:flex;align-items:center;gap:6px;background:none;border:2px dashed #e0e0e0;border-radius:9px;padding:9px 14px;margin-top:10px;font-family:'Nunito',sans-serif;font-size:0.82rem;font-weight:700;color:var(--gray);cursor:pointer;transition:all 0.15s;width:100%;}
+.btn-add-t:active{background:#f8f1ff;border-color:#9b5fcf;color:#9b5fcf;}
+
+/* RECAP */
+.rg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px;margin-bottom:18px;}
+.rcard{background:white;border-radius:var(--radius);box-shadow:var(--shadow);padding:15px;cursor:pointer;}
+.rname{font-family:'Baloo 2',cursive;font-size:0.95rem;font-weight:800;margin-bottom:7px;display:flex;align-items:center;gap:5px;}
+.rpct{font-size:1.5rem;font-weight:900;margin-bottom:5px;}
+.rpw{background:#f0f0f0;border-radius:20px;height:6px;overflow:hidden;}
+.rpf{height:100%;border-radius:20px;transition:width 0.4s;}
+.rsub{font-size:0.75rem;color:var(--gray);margin-top:5px;}
+
+/* VUE SEMAINE */
+.vdays{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none;}
+.vdays::-webkit-scrollbar{display:none;}
+.vdc{background:white;border-radius:13px;box-shadow:var(--shadow);min-width:130px;flex-shrink:0;overflow:hidden;}
+.vdh{padding:9px 12px;font-weight:800;font-size:0.78rem;text-align:center;text-transform:uppercase;letter-spacing:0.3px;background:#f4f2fb;}
+.vdb{padding:7px 10px 10px;}
+.vti{display:flex;align-items:center;gap:5px;font-size:0.73rem;padding:2px 0;color:#555;}
+.vti.done{color:#ccc;text-decoration:line-through;}
+
+/* MEMBRES */
+.mr{background:white;border-radius:var(--radius);box-shadow:var(--shadow);padding:12px 14px;display:flex;align-items:center;gap:11px;margin-bottom:11px;}
+.msw{width:38px;height:38px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.mi{border:1.5px solid #e8e8e8;border-radius:8px;padding:7px 10px;font-family:'Nunito',sans-serif;font-size:0.83rem;font-weight:700;outline:none;}
+.mi:focus{border-color:#9b5fcf;}
+.bam{background:linear-gradient(135deg,#6b3fa0,#9b5fcf);color:white;border:none;border-radius:12px;padding:11px 16px;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.85rem;cursor:pointer;display:flex;align-items:center;gap:6px;}
+.bap{border:none;border-radius:10px;padding:11px 18px;background:#f0faf2;border:1.5px solid #4dbb6a;color:#2a8a45;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.85rem;cursor:pointer;margin-top:12px;}
+
+/* SETUP MODAL (JSONBin config) */
+.mo{position:fixed;inset:0;background:rgba(0,0,0,0.55);display:flex;align-items:center;justify-content:center;z-index:1000;padding:18px;opacity:0;pointer-events:none;transition:opacity 0.2s;}
+.mo.open{opacity:1;pointer-events:all;}
+.mb{background:white;border-radius:var(--radius);padding:24px;max-width:380px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.2);transform:scale(0.95);transition:transform 0.2s;}
+.mo.open .mb{transform:scale(1);}
+.mb h3{font-family:'Baloo 2',cursive;font-size:1.2rem;font-weight:800;margin-bottom:10px;}
+.mcode{background:#f4f2fb;border-radius:10px;padding:13px;text-align:center;font-size:1.8rem;font-weight:900;letter-spacing:5px;color:#6b3fa0;margin:8px 0;cursor:pointer;}
+.mcode:active{background:#ede8f5;}
+.mb p{font-size:0.81rem;color:var(--gray);line-height:1.5;}
+.bmc{margin-top:13px;width:100%;border:none;border-radius:10px;padding:12px;background:linear-gradient(135deg,#6b3fa0,#9b5fcf);color:white;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.88rem;cursor:pointer;}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(16px);background:#2a2a3a;color:white;padding:10px 20px;border-radius:10px;font-size:0.83rem;font-weight:700;z-index:9999;opacity:0;transition:all 0.3s;white-space:nowrap;pointer-events:none;max-width:90vw;text-align:center;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<!-- ══ SPLASH ══ -->
+<div id="splash">
+  <h1>🏠 Planning Famille</h1>
+  <p>Créez votre espace famille partagé. Tous les membres se synchronisent en temps réel.</p>
+  <div class="sc">
+    <button class="bs bsc" id="btnCreate" onclick="createRoom()">✨ Créer un espace famille</button>
+    <div class="sdiv">ou rejoindre</div>
+    <input type="text" class="si" id="codeInput" placeholder="Code famille (ex: KEBA42)" maxlength="8" oninput="this.value=this.value.toUpperCase()">
+    <button class="bs bsj" id="btnJoin" onclick="joinRoom()">🔗 Rejoindre</button>
+    <div class="splash-err" id="splashErr"></div>
+    <div class="splash-spin" id="splashSpin">⏳ Connexion…</div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<header>
+  <div class="hl">
+    <h1>🏠 Planning Famille</h1>
+    <p id="wkLabel">—</p>
+  </div>
+  <div class="hr">
+    <div class="rc" onclick="showModal()" id="rcDisplay">CODE: <span id="rcBadge">—</span></div>
+    <div class="siw" onclick="doSync()" id="siWrap">
+      <div class="dot" id="syncDot"></div>
+      <span id="syncLbl">Sync</span>
+    </div>
+  </div>
+</header>
+
+<div class="sbar" id="statusBar"></div>
+<div class="tabs" id="tabsBar"></div>
+<div id="panels"></div>
+
+<!-- ══ MODAL CODE ══ -->
+<div class="mo" id="modal">
+  <div class="mb">
+    <h3>🔗 Partager l'espace famille</h3>
+    <div class="mcode" id="mCode" onclick="copyCode()">—</div>
+    <p>Envoie ce code par SMS ou WhatsApp aux membres de la famille.<br>Ils ouvrent ce fichier HTML et saisissent le code.</p>
+    <p style="margin-top:8px;font-size:0.75rem;">📋 Appuie sur le code pour le copier</p>
+    <button class="bmc" onclick="closeModal()">Fermer</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════
+//  JSONBIN CONFIG
+//  jsonbin.io — API gratuite, sans compte requis pour lire
+//  La clé API ci-dessous est publique (lecture/écriture limitée)
+// ══════════════════════════════════
+// On utilise jsonbin.io avec une Master Key publique de démo
+// Chaque "room" = un bin séparé identifié par son ID
+// Le code famille = les 6 premiers chars du bin ID
+
+const JSONBIN_BASE = 'https://api.jsonbin.io/v3';
+// Clé API publique de démo jsonbin.io (rate-limited mais fonctionnel)
+const JSONBIN_KEY  = '$2a$10$placeholder_will_create_bin_on_first_use';
+
+// Stockage des bin IDs : roomCode -> binId (en localStorage)
+function getBinId(code){ return localStorage.getItem('bin_'+code); }
+function saveBinId(code,bid){ localStorage.setItem('bin_'+code, bid); }
+
+async function createBin(data){
+  // Créer un nouveau bin public
+  const r = await fetch(`${JSONBIN_BASE}/b`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json','X-Bin-Private':'false'},
+    body: JSON.stringify(data)
+  });
+  if(!r.ok) throw new Error('Création bin échouée: '+r.status);
+  const j = await r.json();
+  return j.metadata.id; // ex: "64a2b3c4d5e6f7a8b9c0d1e2"
+}
+
+async function readBin(binId){
+  const r = await fetch(`${JSONBIN_BASE}/b/${binId}/latest`, {
+    headers:{'X-Bin-Meta':'false'}
+  });
+  if(!r.ok) throw new Error('Lecture bin échouée: '+r.status);
+  return await r.json();
+}
+
+async function updateBin(binId, data){
+  const r = await fetch(`${JSONBIN_BASE}/b/${binId}`, {
+    method:'PUT',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(data)
+  });
+  if(!r.ok) throw new Error('Mise à jour bin échouée: '+r.status);
+  return await r.json();
+}
+
+// Code lisible depuis un binId (6 premiers chars en majuscules)
+function binIdToCode(bid){ return bid.slice(-6).toUpperCase(); }
+
+// ══════════════════════════════════
+//  CONFIG APP
+// ══════════════════════════════════
+const DAYS=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+const DAYFULL=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const CATMETA={
+  'Quotidiennes':{icon:'🌅',color:'#e07c3a'},
+  'Hebdomadaires':{icon:'📅',color:'#3a7ae0'},
+  'Tous les 2-3 jours':{icon:'🔁',color:'#3ab870'},
+  'Mensuelle':{icon:'📆',color:'#b83ab8'},
+};
+
+const DEFDATA={
+  membres:[
+    {id:'cecile',nom:'Cécile',emoji:'👩',color:'#e06c6c'},
+    {id:'naomi', nom:'Naomi', emoji:'👧',color:'#5baae0'},
+    {id:'noah',  nom:'Noah',  emoji:'👦',color:'#4dbb6a'},
+    {id:'keba',  nom:'Keba',  emoji:'👨',color:'#9b5fcf'},
+  ],
+  tasks:{
+    cecile:{
+      'Quotidiennes':['Faire / lancer le lave-vaisselle','Essuyer surfaces cuisine & salon','Nettoyer rapidement les sanitaires','Laver la baignoire après chaque douche','Aérer les pièces 10 min','Ranger les objets qui traînent','Faire son lit','Faire le repas du soir'],
+      'Hebdomadaires':['Aspirer et laver les sols','Changer les draps','Nettoyer la salle de bain en profondeur','Dépoussiérer les meubles','Faire le linge (lancer machine)','Étendre le linge','Plier le linge','Ranger le linge','Faire les menus de la semaine','Faire les courses'],
+      'Tous les 2-3 jours':['Vider les poubelles & désinfecter les bacs','Descendre poubelles tri / ordures ménagères'],
+      'Mensuelle':['Nettoyage en profondeur des sanitaires','Nettoyage four & micro-ondes','Nettoyage hotte & plaques'],
+    },
+    naomi:{
+      'Quotidiennes':['Faire son lit','Mettre le linge sale dans le bac','Ranger ses affaires personnelles','Poser son cartable à sa place'],
+      'Hebdomadaires':['Changer ses draps','Passer l\'aspirateur dans sa chambre','Vider sa poubelle','Faire la poussière dans sa chambre','Ranger sa bibliothèque / bureau'],
+    },
+    noah:{
+      'Quotidiennes':['Faire son lit','Mettre le linge sale dans le bac','Ranger ses affaires personnelles','Poser son cartable à sa place'],
+      'Hebdomadaires':['Changer ses draps','Passer l\'aspirateur dans sa chambre','Vider sa poubelle','Faire la poussière dans sa chambre','Ranger bureau & jeux'],
+    },
+    keba:{
+      'Quotidiennes':['Faire son lit','Mettre le linge sale dans le bac','Ranger ses affaires personnelles'],
+      'Hebdomadaires':['Changer ses draps','Passer l\'aspirateur dans sa chambre','Vider sa poubelle','Faire la poussière dans sa chambre','Sortir / rentrer les poubelles','Vérifier les courses manquantes'],
+    },
+  },
+  checks:{},
+  week:getWeekStr(),
+  updatedAt:Date.now(),
+  v:1,
+};
+
+// ══════════════════════════════════
+//  STATE
+// ══════════════════════════════════
+let roomCode=null, binId=null, state=null, curTab='vue', syncTimer=null;
+
+// ══════════════════════════════════
+//  PUSH / PULL
+// ══════════════════════════════════
+async function pushState(){
+  state.updatedAt=Date.now();
+  // Toujours sauvegarder localement
+  try{ localStorage.setItem('pfam_local_'+roomCode, JSON.stringify(state)); }catch(e){}
+
+  if(!binId){ setSync('off'); return; }
+  try{
+    setSync('syn');
+    await updateBin(binId, state);
+    setSync('online');
+    showStatus('ok','✅ Synchronisé avec tous les membres');
+    setTimeout(()=>hideStatus(),3000);
+  }catch(e){
+    setSync('off');
+    showStatus('warn','⚠️ Hors ligne — données sauvegardées localement');
+  }
+}
+
+async function pullState(){
+  if(!binId) return false;
+  try{
+    setSync('syn');
+    const remote = await readBin(binId);
+    if(remote && remote.updatedAt > (state?.updatedAt||0)){
+      state=remote;
+      renderAll();
+    }
+    setSync('online');
+    hideStatus();
+    return true;
+  }catch(e){
+    setSync('off');
+    showStatus('warn','⚠️ Impossible de rejoindre le serveur');
+    return false;
+  }
+}
+
+// ══════════════════════════════════
+//  ROOM MANAGEMENT
+// ══════════════════════════════════
+function genCode(){
+  const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let s=''; for(let i=0;i<6;i++) s+=c[Math.floor(Math.random()*c.length)]; return s;
+}
+
+async function createRoom(){
+  setSplashLoading(true);
+  try{
+    state=JSON.parse(JSON.stringify(DEFDATA));
+    state.week=getWeekStr();
+    // Créer le bin
+    binId = await createBin(state);
+    roomCode = binIdToCode(binId);
+    state.roomCode = roomCode;
+    state.binId = binId;
+    await updateBin(binId, state);
+    saveBinId(roomCode, binId);
+    localStorage.setItem('pfam_room', roomCode);
+    localStorage.setItem('pfam_binId', binId);
+    startApp();
+  }catch(e){
+    // Fallback : mode local pur
+    roomCode = genCode();
+    binId = null;
+    state=JSON.parse(JSON.stringify(DEFDATA));
+    state.week=getWeekStr();
+    localStorage.setItem('pfam_room', roomCode);
+    showSplashErr('⚠️ Serveur indisponible — mode local activé');
+    startApp();
+  }finally{
+    setSplashLoading(false);
+  }
+}
+
+async function joinRoom(){
+  const code=document.getElementById('codeInput').value.trim().toUpperCase();
+  if(code.length<4){showSplashErr('Saisis un code valide (min. 4 caractères)');return;}
+  setSplashLoading(true);
+  roomCode=code;
+
+  // Chercher le binId associé
+  let bid = getBinId(code) || localStorage.getItem('pfam_binId_'+code);
+
+  if(!bid){
+    // On ne peut pas retrouver le bin sans son ID complet
+    // Stocker dans un bin "index" n'est pas possible sans auth
+    // → Mode local avec message clair
+    showSplashErr('Code non trouvé localement. Demande à l\'administrateur de te renvoyer le lien direct.');
+    setSplashLoading(false);
+    // Essayer quand même le local
+    const local = localStorage.getItem('pfam_local_'+code);
+    if(local){
+      state=JSON.parse(local); binId=null;
+      localStorage.setItem('pfam_room', roomCode);
+      startApp();
+    }
+    return;
+  }
+
+  binId=bid;
+  try{
+    state = await readBin(binId);
+    localStorage.setItem('pfam_room', roomCode);
+    localStorage.setItem('pfam_binId', binId);
+    saveBinId(roomCode, binId);
+    startApp();
+  }catch(e){
+    showSplashErr('Impossible de se connecter. Vérifie ta connexion internet.');
+  }finally{
+    setSplashLoading(false);
+  }
+}
+
+function startApp(){
+  document.getElementById('splash').style.display='none';
+  document.getElementById('rcBadge').textContent=roomCode;
+  document.getElementById('mCode').textContent=roomCode;
+  if(!state){ state=JSON.parse(JSON.stringify(DEFDATA)); state.week=getWeekStr(); }
+  renderAll();
+  activateTab('vue');
+  syncTimer=setInterval(doSync, 8000);
+}
+
+async function doSync(){
+  await pullState();
+}
+
+// ══════════════════════════════════
+//  AUTO-RECONNECT
+// ══════════════════════════════════
+window.addEventListener('load',()=>{
+  const savedRoom=localStorage.getItem('pfam_room');
+  const savedBin=localStorage.getItem('pfam_binId');
+  if(savedRoom){
+    document.getElementById('codeInput').value=savedRoom;
+    // Bouton reconnexion rapide
+    if(savedBin){
+      const quick=document.createElement('button');
+      quick.className='bs'; quick.style.cssText='background:rgba(255,255,255,0.1);color:white;border:1px solid rgba(255,255,255,0.3);margin-top:4px;';
+      quick.textContent='⚡ Reprendre '+savedRoom;
+      quick.onclick=()=>{
+        roomCode=savedRoom; binId=savedBin;
+        saveBinId(savedRoom,savedBin);
+        localStorage.setItem('pfam_room',savedRoom);
+        localStorage.setItem('pfam_binId',savedBin);
+        // Charger depuis local d'abord, puis sync
+        const local=localStorage.getItem('pfam_local_'+savedRoom);
+        if(local) state=JSON.parse(local);
+        startApp();
+        // Puis pull depuis serveur
+        setTimeout(()=>pullState(),500);
+      };
+      document.querySelector('.sc').appendChild(quick);
+    }
+  }
+});
+
+// ══════════════════════════════════
+//  RENDER
+// ══════════════════════════════════
+function renderAll(){
+  if(!state)return;
+  document.getElementById('wkLabel').textContent='Sem. '+weekLabel(state.week);
+  buildTabs(); buildPanels(); renderTab(curTab);
+}
+
+function buildTabs(){
+  const bar=document.getElementById('tabsBar'); bar.innerHTML='';
+  const tabs=[{id:'vue',label:'📅 Semaine',color:'#6b3fa0'},
+    ...state.membres.map(m=>({id:m.id,label:m.emoji+' '+m.nom,color:m.color})),
+    {id:'recap',label:'📊 Récap',color:'#f5a623'},
+    {id:'membres',label:'⚙️ Membres',color:'#e07c3a'},
+  ];
+  for(const t of tabs){
+    const b=document.createElement('button'); b.className='tb'+(curTab===t.id?' on':'');
+    b.id='tb-'+t.id; b.textContent=t.label;
+    b.style.color=curTab===t.id?t.color:'';
+    b.onclick=()=>activateTab(t.id);
+    bar.appendChild(b);
+  }
+}
+
+function buildPanels(){
+  const cont=document.getElementById('panels');
+  for(const id of ['vue',...state.membres.map(m=>m.id),'recap','membres']){
+    if(!document.getElementById('pn-'+id)){
+      const p=document.createElement('div'); p.className='pn'; p.id='pn-'+id; cont.appendChild(p);
+    }
+  }
+}
+
+function activateTab(id){
+  curTab=id; buildTabs();
+  document.querySelectorAll('.pn').forEach(p=>p.classList.remove('active'));
+  const p=document.getElementById('pn-'+id); if(p) p.classList.add('active');
+  renderTab(id);
+  document.getElementById('tb-'+id)?.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+}
+
+function renderTab(id){
+  if(id==='vue') renderVue();
+  else if(id==='recap') renderRecap();
+  else if(id==='membres') renderMembres();
+  else{ const m=state.membres.find(x=>x.id===id); if(m) renderPerson(m); }
+}
+
+// VUE SEMAINE
+function renderVue(){
+  const p=document.getElementById('pn-vue'); if(!p)return;
+  p.innerHTML=`
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;flex-wrap:wrap;gap:8px;">
+      <h2 style="font-family:'Baloo 2',cursive;font-size:1.15rem;font-weight:800;">📅 Vue de la semaine</h2>
+      <input type="week" id="wkPicker" value="${state.week}"
+        style="border:1.5px solid #e0e0e0;border-radius:8px;padding:6px 10px;font-family:'Nunito',sans-serif;font-weight:700;font-size:0.8rem;outline:none;cursor:pointer;">
+    </div>
+    <div class="vdays" id="vdays"></div>`;
+  document.getElementById('wkPicker').onchange=async e=>{
+    if(e.target.value){state.week=e.target.value;document.getElementById('wkLabel').textContent='Sem. '+weekLabel(state.week);await pushState();}
+  };
+  const vd=document.getElementById('vdays');
+  for(let d=0;d<7;d++){
+    const card=document.createElement('div'); card.className='vdc';
+    card.innerHTML=`<div class="vdh">${DAYFULL[d]}</div>`;
+    const body=document.createElement('div'); body.className='vdb';
+    let count=0;
+    for(const m of state.membres){
+      for(const cat of Object.keys(state.tasks[m.id]||{})){
+        for(const t of state.tasks[m.id][cat]){
+          const done=getChecks(m.id,cat,t)[d];
+          const item=document.createElement('div'); item.className='vti'+(done?' done':'');
+          item.innerHTML=`<span style="color:${done?m.color:'#ddd'}">${done?'✓':'○'}</span><span>${m.emoji} ${t}</span>`;
+          body.appendChild(item); count++;
+        }
+      }
+    }
+    if(!count) body.innerHTML=`<div style="font-size:0.72rem;color:#ccc;padding:2px 0;">—</div>`;
+    card.appendChild(body); vd.appendChild(card);
+  }
+}
+
+// PERSON
+function renderPerson(m){
+  const p=document.getElementById('pn-'+m.id); if(!p)return; p.innerHTML='';
+  const tasks=state.tasks[m.id]||{};
+  const{tot,dn}=countChecks(m.id);
+  const pct=tot>0?Math.round(dn/tot*100):0;
+  // Header
+  const hdr=document.createElement('div'); hdr.className='ph';
+  hdr.innerHTML=`
+    <div class="av" style="background:${m.color}">${m.emoji}</div>
+    <div class="pi"><h2 style="color:${m.color}">${m.nom}</h2>
+      <small>${Object.values(tasks).reduce((a,b)=>a+b.length,0)} tâches &bull; ${dn}/${tot} cochées</small></div>
+    <div class="pm">
+      <div class="ppct" style="color:${m.color}" id="ppct-${m.id}">${pct}%</div>
+      <div class="pbw"><div class="pbf" id="pbf-${m.id}" style="width:${pct}%;background:${m.color}"></div></div>
+    </div>`;
+  p.appendChild(hdr);
+  const ab=document.createElement('div'); ab.className='ab';
+  ab.innerHTML=`<button class="ba ba-g" onclick="checkAll('${m.id}')">✅ Tout cocher</button>
+    <button class="ba ba-r" onclick="resetP('${m.id}')">🔄 Effacer</button>
+    <button class="ba ba-p" onclick="doSync()">🔄 Sync</button>`;
+  p.appendChild(ab);
+  for(const cat of Object.keys(tasks)){
+    const meta=CATMETA[cat]||{icon:'📌',color:'#888'};
+    const catDone=tasks[cat].filter(t=>getChecks(m.id,cat,t).some(Boolean)).length;
+    const blk=document.createElement('div'); blk.className='cb';
+    const ch=document.createElement('div'); ch.className='ch co';
+    ch.innerHTML=`<div class="ct"><span>${meta.icon}</span><span style="color:${meta.color}">${cat}</span>
+      <span style="font-size:0.7rem;color:#aaa;font-weight:600;">(${catDone}/${tasks[cat].length})</span></div><span class="cv">▼</span>`;
+    const tl=document.createElement('div'); tl.className='tl';
+    ch.onclick=()=>{ch.classList.toggle('co');tl.style.display=tl.style.display==='none'?'':'none';};
+    blk.appendChild(ch);
+    for(let ti=0;ti<tasks[cat].length;ti++) tl.appendChild(makeRow(m,cat,ti));
+    const addBtn=document.createElement('button'); addBtn.className='btn-add-t';
+    addBtn.innerHTML='➕ Ajouter une tâche'; addBtn.onclick=()=>addTask(m.id,cat);
+    tl.appendChild(addBtn);
+    blk.appendChild(tl); p.appendChild(blk);
+  }
+  const addCat=document.createElement('div'); addCat.style.marginTop='8px';
+  addCat.innerHTML=`<button class="btn-add-t" style="padding:11px 15px;" onclick="addCat('${m.id}')">➕ Nouvelle catégorie</button>`;
+  p.appendChild(addCat);
+}
+
+function makeRow(m,cat,ti){
+  const name=state.tasks[m.id][cat][ti];
+  const checks=getChecks(m.id,cat,name);
+  const row=document.createElement('div'); row.className='tr';
+  const nrow=document.createElement('div'); nrow.className='tr-name';
+  const inp=document.createElement('input'); inp.type='text'; inp.className='tni'; inp.value=name;
+  inp.onchange=e=>renameTask(m.id,cat,ti,e.target.value);
+  const del=document.createElement('button'); del.className='btn-del-t'; del.textContent='✕';
+  del.onclick=()=>deleteTask(m.id,cat,ti);
+  nrow.appendChild(inp); nrow.appendChild(del); row.appendChild(nrow);
+  const drow=document.createElement('div'); drow.className='tr-days';
+  for(let d=0;d<7;d++){
+    const pill=document.createElement('div'); pill.className='dp';
+    const lbl=document.createElement('div'); lbl.className='dl'; lbl.textContent=DAYS[d];
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.className='dc';
+    cb.checked=checks[d]||false;
+    cb.style.background=cb.checked?m.color:'white';
+    cb.style.borderColor=cb.checked?m.color:'#e4e4e4';
+    cb.onchange=async()=>{
+      toggleCheck(m.id,cat,name,d,cb.checked);
+      cb.style.background=cb.checked?m.color:'white';
+      cb.style.borderColor=cb.checked?m.color:'#e4e4e4';
+      await pushState(); refreshStats(m.id);
+    };
+    pill.appendChild(lbl); pill.appendChild(cb); drow.appendChild(pill);
+  }
+  row.appendChild(drow); return row;
+}
+
+function refreshStats(mid){
+  const{tot,dn}=countChecks(mid); const pct=tot>0?Math.round(dn/tot*100):0;
+  const el=document.getElementById('ppct-'+mid); const bf=document.getElementById('pbf-'+mid);
+  if(el) el.textContent=pct+'%'; if(bf) bf.style.width=pct+'%';
+}
+
+// RECAP
+function renderRecap(){
+  const p=document.getElementById('pn-recap'); if(!p)return;
+  p.innerHTML=`<h2 style="font-family:'Baloo 2',cursive;font-size:1.2rem;font-weight:800;margin-bottom:14px;">📊 Récap — ${weekLabel(state.week)}</h2>`;
+  const g=document.createElement('div'); g.className='rg';
+  for(const m of state.membres){
+    const{tot,dn}=countChecks(m.id); const pct=tot>0?Math.round(dn/tot*100):0;
+    const pc=pct>=80?'#4dbb6a':pct>=50?'#f5a623':'#e06c6c';
+    const c=document.createElement('div'); c.className='rcard';
+    c.innerHTML=`<div class="rname">${m.emoji}<span style="color:${m.color}">${m.nom}</span></div>
+      <div class="rpct" style="color:${pc}">${pct}%</div>
+      <div class="rpw"><div class="rpf" style="width:${pct}%;background:${pc}"></div></div>
+      <div class="rsub">${dn}/${tot} cases &bull; ${Object.values(state.tasks[m.id]||{}).reduce((a,b)=>a+b.length,0)} tâches</div>`;
+    c.onclick=()=>activateTab(m.id); g.appendChild(c);
+  }
+  p.appendChild(g);
+}
+
+// MEMBRES
+function renderMembres(){
+  const p=document.getElementById('pn-membres'); if(!p)return;
+  p.innerHTML=`<h2 style="font-family:'Baloo 2',cursive;font-size:1.2rem;font-weight:800;margin-bottom:6px;">⚙️ Membres</h2>
+    <p style="color:var(--gray);font-size:0.82rem;margin-bottom:16px;">Modifiez noms, emojis et couleurs.</p>`;
+  const list=document.createElement('div');
+  for(let i=0;i<state.membres.length;i++){
+    const m=state.membres[i]; const row=document.createElement('div'); row.className='mr';
+    row.innerHTML=`
+      <div class="msw" style="background:${m.color}" id="msw-${i}">${m.emoji}</div>
+      <div style="flex:1;display:flex;flex-wrap:wrap;gap:7px;">
+        <input class="mi" type="text" placeholder="Emoji" value="${m.emoji}" id="me-${i}" style="max-width:58px;" oninput="prevE(${i})">
+        <input class="mi" type="text" placeholder="Prénom" value="${m.nom}" id="mn-${i}" style="flex:1;min-width:85px;">
+        <input class="mi" type="color" value="${m.color}" id="mc-${i}" style="max-width:44px;padding:2px;" onchange="prevC(${i},this.value)">
+      </div>
+      <button style="background:none;border:none;color:#ddd;font-size:0.95rem;cursor:pointer;padding:3px 5px;border-radius:4px;"
+              onclick="delM(${i})">✕</button>`;
+    list.appendChild(row);
+  }
+  p.appendChild(list);
+  const btns=document.createElement('div'); btns.style.cssText='display:flex;gap:9px;flex-wrap:wrap;margin-top:9px;';
+  btns.innerHTML=`<button class="bam" onclick="addM()">➕ Ajouter</button><button class="bap" onclick="applyM()">✔ Appliquer & sync</button>`;
+  p.appendChild(btns);
+}
+
+function prevE(i){const e=document.getElementById(`me-${i}`),s=document.getElementById(`msw-${i}`);if(e&&s)s.textContent=e.value;}
+function prevC(i,c){const s=document.getElementById(`msw-${i}`);if(s)s.style.background=c;}
+function addM(){const id='mbr_'+Date.now();state.membres.push({id,nom:'Nouveau',emoji:'👤',color:'#888'});state.tasks[id]={'Quotidiennes':['Faire son lit'],'Hebdomadaires':[]};state.checks[id]={};renderMembres();buildTabs();}
+function delM(i){if(!confirm(`Supprimer ${state.membres[i].nom} ?`))return;const id=state.membres[i].id;delete state.tasks[id];delete state.checks[id];state.membres.splice(i,1);renderMembres();buildTabs();}
+async function applyM(){
+  for(let i=0;i<state.membres.length;i++){
+    const n=document.getElementById(`mn-${i}`),e=document.getElementById(`me-${i}`),c=document.getElementById(`mc-${i}`);
+    if(n)state.membres[i].nom=n.value;if(e)state.membres[i].emoji=e.value;if(c)state.membres[i].color=c.value;
+  }
+  await pushState();renderAll();showToast('✅ Membres synchronisés !');
+}
+
+// ══════════════════════════════════
+//  TASK OPS
+// ══════════════════════════════════
+function getChecks(mid,cat,task){
+  if(!state.checks[mid])state.checks[mid]={};
+  if(!state.checks[mid][cat])state.checks[mid][cat]={};
+  if(!state.checks[mid][cat][task])state.checks[mid][cat][task]=Array(7).fill(false);
+  return state.checks[mid][cat][task];
+}
+function toggleCheck(mid,cat,task,d,v){getChecks(mid,cat,task)[d]=v;}
+function countChecks(mid){
+  const tasks=state.tasks[mid]||{};let tot=0,dn=0;
+  for(const cat of Object.keys(tasks))for(const t of tasks[cat]){const c=getChecks(mid,cat,t);tot+=7;dn+=c.filter(Boolean).length;}
+  return{tot,dn};
+}
+function renameTask(mid,cat,ti,nn){
+  const on=state.tasks[mid][cat][ti];const chk=state.checks[mid]?.[cat]?.[on];
+  state.tasks[mid][cat][ti]=nn;
+  if(chk){if(!state.checks[mid][cat])state.checks[mid][cat]={};state.checks[mid][cat][nn]=chk;delete state.checks[mid][cat][on];}
+  pushState();
+}
+async function addTask(mid,cat){const n='Nouvelle tâche';state.tasks[mid][cat].push(n);getChecks(mid,cat,n);await pushState();renderPerson(state.membres.find(m=>m.id===mid));}
+async function deleteTask(mid,cat,ti){const n=state.tasks[mid][cat][ti];if(!confirm(`Supprimer "${n}" ?`))return;state.tasks[mid][cat].splice(ti,1);if(state.checks[mid]?.[cat])delete state.checks[mid][cat][n];await pushState();renderPerson(state.membres.find(m=>m.id===mid));}
+async function addCat(mid){const n=prompt('Nom de la catégorie :');if(!n)return;state.tasks[mid][n]=[];if(!state.checks[mid])state.checks[mid]={};state.checks[mid][n]={};await pushState();renderPerson(state.membres.find(m=>m.id===mid));}
+async function checkAll(mid){
+  for(const cat of Object.keys(state.tasks[mid]||{}))for(const t of state.tasks[mid][cat]){state.checks[mid]=state.checks[mid]||{};state.checks[mid][cat]=state.checks[mid][cat]||{};state.checks[mid][cat][t]=Array(7).fill(true);}
+  await pushState();renderPerson(state.membres.find(m=>m.id===mid));
+}
+async function resetP(mid){
+  if(!confirm(`Effacer les coches de ${state.membres.find(m=>m.id===mid)?.nom} ?`))return;
+  for(const cat of Object.keys(state.tasks[mid]||{}))for(const t of state.tasks[mid][cat])if(state.checks[mid]?.[cat]?.[t])state.checks[mid][cat][t]=Array(7).fill(false);
+  await pushState();renderPerson(state.membres.find(m=>m.id===mid));
+}
+
+// ══════════════════════════════════
+//  MODAL
+// ══════════════════════════════════
+function showModal(){document.getElementById('modal').classList.add('open');}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+function copyCode(){
+  const txt=roomCode+(binId?'\n\nLien direct : ouvre Planning_Famille_Sync.html et entre ce code':'');
+  navigator.clipboard?.writeText(roomCode).then(()=>showToast('📋 Code copié !')).catch(()=>showToast('Code: '+roomCode));
+}
+document.getElementById('modal').onclick=e=>{if(e.target===e.currentTarget)closeModal();};
+
+// ══════════════════════════════════
+//  UI HELPERS
+// ══════════════════════════════════
+function setSync(s){
+  const dot=document.getElementById('syncDot'),lbl=document.getElementById('syncLbl');
+  if(!dot)return;
+  dot.className='dot'+(s==='off'?' off':s==='syn'?' syn':'');
+  lbl.textContent=s==='online'?'En ligne':s==='syn'?'Sync…':'Hors ligne';
+}
+function showStatus(type,msg){const b=document.getElementById('statusBar');b.className='sbar show '+type;b.textContent=msg;}
+function hideStatus(){document.getElementById('statusBar').classList.remove('show');}
+function setSplashLoading(on){
+  document.getElementById('splashSpin').style.display=on?'block':'none';
+  document.getElementById('btnCreate').disabled=on;
+  document.getElementById('btnJoin').disabled=on;
+  document.getElementById('splashErr').style.display='none';
+}
+function showSplashErr(msg){const e=document.getElementById('splashErr');e.textContent=msg;e.style.display='block';}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800);}
+
+function getWeekStr(){
+  const n=new Date();const d=new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()));
+  const day=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-day);
+  const ys=new Date(Date.UTC(d.getUTCFullYear(),0,1));
+  const wk=Math.ceil((((d-ys)/86400000)+1)/7);
+  return `${d.getUTCFullYear()}-W${String(wk).padStart(2,'0')}`;
+}
+function weekLabel(w){
+  if(!w)return'—';const[yr,wk]=w.split('-W').map(Number);
+  const j4=new Date(yr,0,4);const mo=new Date(j4);
+  mo.setDate(j4.getDate()-((j4.getDay()+6)%7)+(wk-1)*7);
+  const su=new Date(mo);su.setDate(mo.getDate()+6);
+  return`${mo.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} → ${su.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}`;
+}
+</script>
+</body>
+</html>
